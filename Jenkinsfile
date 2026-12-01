@@ -46,7 +46,7 @@ pipeline {
       steps {
         sh '''
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fs http://localhost:81 > /dev/null; then
+            if curl -fs http://localhost:80> /dev/null; then
               echo "Health check passed"; exit 0
             fi
             echo "Waiting for app... ($i)"; sleep 3
