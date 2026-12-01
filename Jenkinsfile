@@ -43,33 +43,33 @@ pipeline {
     }
 
     stage('Health Check & Validation') {
-  steps {
-    sh '''
-      echo "== 1. Container running =="
-      RUNNING=$(docker inspect -f '{{.State.Running}}' kanban)
-      if [ "$RUNNING" != "true" ]; then
-        echo "Container is not running"; docker logs kanban; exit 1
-      fi
-      docker ps --filter name=kanban
+      steps {
+        sh '''
+           echo "== 1. Container running =="
+           RUNNING=$(docker inspect -f '{{.State.Running}}' kanban)
+           if [ "$RUNNING" != "true" ]; then
+             echo "Container is not running"; docker logs kanban; exit 1
+           fi
+           docker ps --filter name=kanban
 
-      echo "== 2. Docker HEALTHCHECK status =="
-      STATUS="starting"
-      for i in $(seq 1 20); do
-        STATUS=$(docker inspect -f '{{.State.Health.Status}}' kanban)
-        echo "Health: $STATUS"
-        if [ "$STATUS" = "healthy" ]; then break; fi
-        if [ "$STATUS" = "unhealthy" ]; then docker logs kanban; exit 1; fi
-        sleep 3
-      done
-      if [ "$STATUS" != "healthy" ]; then echo "Never became healthy"; exit 1; fi
+           echo "== 2. Docker HEALTHCHECK status =="
+           STATUS="starting"
+           for i in $(seq 1 20); do
+             STATUS=$(docker inspect -f '{{.State.Health.Status}}' kanban)
+             echo "Health: $STATUS"
+             if [ "$STATUS" = "healthy" ]; then break; fi
+             if [ "$STATUS" = "unhealthy" ]; then docker logs kanban; exit 1; fi
+             sleep 3
+           done
+           if [ "$STATUS" != "healthy" ]; then echo "Never became healthy"; exit 1; fi
 
-      echo "== 3. HTTP endpoint =="
-      CODE=$(curl -s -o /tmp/resp.html -w '%{http_code}' http://localhost:80)
-      echo "HTTP status: $CODE"
-      if [ "$CODE" != "200" ]; then exit 1; fi
-      grep -qi 'id="root"' /tmp/resp.html || { echo "Expected content missing"; exit 1; }
-      echo "All checks passed"
-    '''
+           echo "== 3. HTTP endpoint =="
+           CODE=$(curl -s -o /tmp/resp.html -w '%{http_code}' http://localhost:80)
+           echo "HTTP status: $CODE"
+           if [ "$CODE" != "200" ]; then exit 1; fi
+           grep -qi 'id="root"' /tmp/resp.html || { echo "Expected content missing"; exit 1; }
+           echo "All checks passed"
+         '''
   }
 }
 
