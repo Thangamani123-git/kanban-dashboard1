@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { NewTaskInput, Status, Task, TaskPatch } from '../types/tasks'
 import { applyPatch, defaultBoardState, loadBoardState, normalizeTags, saveBoardState } from '../lib/storage'
 
-/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components */ task content are formatted here
 
 type TaskContextValue = {
   tasksById: Record<string, Task>
