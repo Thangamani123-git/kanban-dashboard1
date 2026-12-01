@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect to verify */
 import { useEffect, useMemo, useState } from 'react'
 import type { Priority, Status } from '../../types/tasks'
 import { useTaskContext } from '../../context/TaskContext'
