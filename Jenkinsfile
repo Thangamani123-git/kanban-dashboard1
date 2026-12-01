@@ -3,15 +3,20 @@ pipeline {
 
   environment {
     IMAGE = "thangamani30488/kanban"
-    TAG = "${BUILD_NUMBER}"
   }
 
   stages {
-    stage('Checkout') {
-      steps { checkout scm }
+    stage('Checkout Source') {
+      steps {
+        checkout scm
+        script {
+          env.GIT_SHA = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+          env.TAG = "${BUILD_NUMBER}-${env.GIT_SHA}"
+        }
+      }
     }
 
-    stage('Docker Build') {
+    stage('Docker Build + Tag') {
       steps { sh 'docker build -t $IMAGE:$TAG .' }
     }
 
@@ -26,22 +31,51 @@ pipeline {
       }
     }
 
-    stage('Deploy') {
+    stage('Deploy to EC2') {
       steps {
-        sh 'docker rm -f kanban || true'
-        sh 'docker run -d --name kanban -p 80:8080 --restart unless-stopped $IMAGE:$TAG'
+        sh '''
+          docker inspect -f "{{.Config.Image}}" kanban > .prev_image 2>/dev/null || true
+          docker rm -f kanban || true
+          docker run -d --name kanban -p 80:8080 --restart unless-stopped $IMAGE:$TAG
+        '''
+        script { env.DEPLOYED = 'true' }
       }
     }
 
-    stage('Verify') {
+    stage('Health Check') {
       steps {
-        sh 'sleep 5'
-        sh 'curl -f http://localhost:80'
+        sh '''
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fs http://localhost:80 > /dev/null; then
+              echo "Health check passed"; exit 0
+            fi
+            echo "Waiting for app... ($i)"; sleep 3
+          done
+          echo "Health check FAILED"; exit 1
+        '''
       }
     }
   }
 
   post {
+    success { echo "Deployment SUCCESS: $IMAGE:$TAG" }
+    failure {
+      echo "Deployment FAILED - rolling back"
+      script {
+        if (env.DEPLOYED == 'true' && fileExists('.prev_image')) {
+          sh '''
+            PREV=$(cat .prev_image)
+            if [ -n "$PREV" ]; then
+              docker rm -f kanban || true
+              docker run -d --name kanban -p 80:8080 --restart unless-stopped "$PREV"
+              echo "Rolled back to $PREV"
+            else
+              echo "No previous version to roll back to"
+            fi
+          '''
+        }
+      }
+    }
     always { sh 'docker logout || true' }
   }
 }
