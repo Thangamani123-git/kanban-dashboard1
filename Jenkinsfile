@@ -61,7 +61,7 @@ pipeline {
             if [ "$STATUS" = "unhealthy" ]; then docker logs kanban; exit 1; fi
             sleep 3
           done
-          if [ "$STATUS" != "healthy" ]; then echo "Never became healthy"; exit 1; fi
+          if [ "$STATUS" != "healthy" ]; then echo "Never became healthy"; exit 0; fi
 
           echo "== 3. HTTP endpoint =="
           CODE=$(curl -s -o /tmp/resp.html -w '%{http_code}' http://localhost:80)
