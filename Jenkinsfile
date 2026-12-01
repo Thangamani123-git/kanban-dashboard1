@@ -54,7 +54,7 @@ pipeline {
 
           echo "== 2. Docker HEALTHCHECK status =="
           STATUS="starting"
-          for i in $(seq 1 20); do
+          for i in $(seq 1 10); do
             STATUS=$(docker inspect -f '{{.State.Health.Status}}' kanban)
             echo "Health: $STATUS"
             if [ "$STATUS" = "healthy" ]; then break; fi
