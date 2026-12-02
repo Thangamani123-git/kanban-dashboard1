@@ -7,7 +7,7 @@ pipeline {
   }
 
   stages {
-    stage('Checkout Source') {
+    stage('Checkout Source2') {
       steps {
         checkout scm
         script {
@@ -32,7 +32,7 @@ pipeline {
       }
     }
 
-    stage('Blue-Green Deploy') {
+    stage('Blue-Green Deploy2') {
       steps {
         sh '''
           docker network inspect kanban-net >/dev/null 2>&1 || docker network create kanban-net
@@ -93,7 +93,7 @@ pipeline {
       }
     }
 
-    stage('Validate') {
+    stage('Validate2') {
       steps {
         sh '''
           docker ps
